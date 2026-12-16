@@ -1,0 +1,68 @@
+<!-- =========================================================
+  ARQUIVO: views/index/index-sistema.ejs
+
+  TELA PRINCIPAL DO MÓDULO SISTEMA
+
+  Tecnologias:
+- HTML5
+- CSS3
+- Bootstrap 5.3
+- ExpressJS
+- EJS (Embedded JavaScript)
+
+  Tema:
+- Light
+- Dark
+- Auto
+
+  Autor: Felipe Rodrigues - FullTime Technology (Otimizado 2026)
+========================================================= -->
+<!doctype html>
+<html lang="pt-BR" data-bs-theme="auto">
+<head>
+    <%- include('../partials/head', { pageTitle: 'Sistema | FullTime Technology' }) %>
+    <style>
+        .system-stage {
+            min-height: calc(100vh - var(--navbar-height, 56px) - 56px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .coin-container { display: flex; justify-content: center; align-items: center; perspective: 1200px; }
+        .coin { width: min(76vw, 410px); aspect-ratio: 1; transform-style: preserve-3d; animation: girarMoeda 12s linear infinite; filter: drop-shadow(0 10px 15px rgba(0,0,0,.25)); }
+        .coin img { display: block; width: 100%; height: 100%; object-fit: contain; }
+        @keyframes girarMoeda { 0% { transform: rotateY(0deg); } 50% { transform: rotateY(180deg); } 100% { transform: rotateY(360deg); } }
+        @media (prefers-reduced-motion: reduce) { .coin { animation: none; } }
+    </style>
+</head>
+<body>
+    <%- include('../partials/nav-sistema') %>
+    <% const usuarioSistema = (typeof locals !== 'undefined' && locals.usuarioLogado) ? locals.usuarioLogado : null; %>
+
+    <main class="container-fluid py-2">
+        <div class="card card-custom border-0 shadow-sm">
+            <div class="card-header bg-primary text-white d-flex flex-wrap align-items-center justify-content-between gap-2">
+                <h3 id="tituloSistema" class="mb-0 fs-4">FullTime Technology</h3>
+                <% if (usuarioSistema) { %>
+                    <span class="badge text-bg-light text-dark">Bem-vindo, <%= usuarioSistema.usuario %></span>
+                <% } %>
+            </div>
+            <div class="card-body system-stage">
+                <section class="text-center" aria-labelledby="tituloSistema">
+                    <div class="coin-container">
+                        <div class="coin">
+                            <img src="<%= (typeof locals !== 'undefined' && locals.empresa && locals.empresa.logotipoSistema) ? locals.empresa.logotipoSistema : '/images/Logotipos/logob-1-transparente.png' %>" alt="Logo FullTime Technology">
+                        </div>
+                    </div>
+                    <p class="lead text-primary-emphasis fw-semibold mt-3 mb-0">
+                        Bem-vindo<% if (usuarioSistema) { %>, <%= usuarioSistema.usuario %><% } %>
+                    </p>
+                </section>
+            </div>
+        </div>
+    </main>
+
+    <%- include('../partials/footer') %>
+    <%- include('../partials/scripts') %>
+</body>
+</html>

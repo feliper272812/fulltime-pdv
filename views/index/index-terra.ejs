@@ -1,0 +1,72 @@
+<!-- =========================================================
+  ARQUIVO: views/index/index-terra.ejs
+
+  PLANETA TERRA (GIF ANIMADO RECORTADO NA CIRCUNFERÊNCIA EXATA)
+
+  Tecnologias:
+- HTML5
+- CSS3
+- Bootstrap 5.3
+- ExpressJS
+- EJS (Embedded JavaScript)
+
+  Tema:
+- Light
+- Dark
+- Auto
+
+  Autor: Felipe Rodrigues - FullTime Technology (Otimizado 2026)
+========================================================= -->
+<!doctype html>
+<html lang="pt-BR" data-bs-theme="auto">
+<head>
+  <%- include('../partials/head', { pageTitle: 'Planeta Terra | FullTime Technology' }) %>
+  <style>
+    .terra-stage {
+      min-height: calc(100vh - var(--navbar-height, 56px) - 110px);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .terra-mask {
+      width: min(calc(var(--coin-w, 460px) * var(--coin-scale, 1)), 68vh);
+      height: min(calc(var(--coin-h, 460px) * var(--coin-scale, 1)), 68vh);
+      border-radius: 50%;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .terra-mask img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scale(1.135);
+    }
+  </style>
+</head>
+<body>
+  <%- include('../partials/nav-sistema') %>
+  <% const vitrineTerra = (typeof locals !== 'undefined' && locals.vitrine) ? locals.vitrine : {}; %>
+
+  <main class="container-fluid py-2">
+    <div id="vitrineCard" class="card card-custom border-0 shadow-sm">
+      <div class="card-header bg-primary text-white d-flex flex-wrap align-items-center justify-content-between gap-2">
+        <h3 class="mb-0 fs-4">Planeta Terra</h3>
+        <span class="badge text-bg-light text-dark">Vitrine Institucional</span>
+      </div>
+      <div class="card-body terra-stage px-4 py-3">
+        <div class="terra-mask" style="<%= vitrineTerra.styleVars || '' %>">
+          <img
+            src="<%= vitrineTerra.imagemUrl || '/images/Logotipos/Terra-Girando2.gif' %>"
+            alt="Planeta Terra"
+          >
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <%- include('../partials/footer') %>
+  <%- include('../partials/scripts') %>
+</body>
+</html>

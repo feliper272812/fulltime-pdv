@@ -6,13 +6,8 @@ Módulo dedicado de **Frente de Caixa (PDV)**, leitor de código de barras e emi
 * **O que é e o que significa:** Modelo topológico onde um módulo central (*Hub* / Núcleo) concentra regras compartilhadas, segurança e infraestrutura, enquanto módulos periféricos (*Spokes* / Satélites) operam de forma independente conectados apenas ao centro, sem comunicação direta entre si.
 * **Como implementamos no FullTime:** O diretório `fulltime-core` é o **Hub** e atua como núcleo obrigatório via dependência local (`"fulltime-core": "file:../fulltime-core"`), enquanto `fulltime-pdv` atua como um **Spoke** (satélite isolado).
 
-## Documentação Centralizada no Hub (fulltime-core)
 
-Os documentos de arquitetura, segurança, operação e manuais compartilhados estão centralizados no repositório núcleo (**Hub**):
-
- | [DNS](https://github.com/feliper272812/fulltime-core/blob/main/Docs/DNS.md) | [Hosts Remotos](https://github.com/feliper272812/fulltime-core/blob/main/Docs/MANUAL-HOSTS-REMOTOS.md) | [Skills e MCPs](https://github.com/feliper272812/fulltime-core/blob/main/Docs/MANUAL-SKILLS-MCPS.md)
-
-## Documentação Técnica Centralizada (ulltime-core/Docs)
+## Documentação Técnica Centralizada (fulltime-core/Docs)
 
 - [01 — Arquitetura Core OOP e Hub-and-Spoke](https://github.comfeliper272812/fulltime-core/blob/main/Docs/01-ARQUITETURA-CORE-OOP.md)
 - [02 — Barramento Central de Eventos DOM (FTDomBus)](https://github.comfeliper272812/fulltime-core/blob/main/Docs/02-BARRAMENTO-DOM-FRONTEND.md)

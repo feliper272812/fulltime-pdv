@@ -19,8 +19,7 @@ class FullTimePDVServer extends FullTimeServer {
     super({
       appName: 'FullTime PDV',
       logPrefix: 'fulltime-pdv',
-      rootDir: __dirname,
-      modoBackoffice: 'retaguarda'
+      rootDir: __dirname
     });
   }
 

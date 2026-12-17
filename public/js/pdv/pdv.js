@@ -35,7 +35,23 @@ async function inicializarPDV() {
   renderizarProdutos();
   atualizarCarrinho();
 
+  const campoQuant = document.getElementById('quant');
+  if (campoQuant && !campoQuant.dataset.ftBound) {
+    campoQuant.addEventListener('input', quantidadeProduto);
+    campoQuant.dataset.ftBound = '1';
+  }
+
   const campoCodigo = document.getElementById('buscaInterna') || document.getElementById('busca');
+  if (campoCodigo && !campoCodigo.dataset.ftBound) {
+    campoCodigo.addEventListener('input', filtrarProdutos);
+    campoCodigo.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        processarCodigoBarras();
+      }
+    });
+    campoCodigo.dataset.ftBound = '1';
+  }
   if (campoCodigo) campoCodigo.focus();
 }
 

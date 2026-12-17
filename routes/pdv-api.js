@@ -13,8 +13,18 @@
 
 const express = require('express');
 const path = require('path');
-const { exigirAutenticacao, obterConexao } = require('../private/js/shared');
-const { formatarDocumento } = require('../private/js/clientes');
+const fs = require('fs');
+
+const satelliteRoot = path.resolve(__dirname, '..');
+const coreIrmaoPath = path.resolve(satelliteRoot, '..', 'fulltime-core');
+const sharedMod = fs.existsSync(coreIrmaoPath)
+  ? require(path.join(coreIrmaoPath, 'private', 'js', 'shared'))
+  : require('fulltime-core/utils/shared');
+const sharedCore = typeof sharedMod.criarShared === 'function'
+  ? sharedMod.criarShared(satelliteRoot)
+  : sharedMod;
+const { exigirAutenticacao, obterConexao } = sharedCore;
+const formatarDocumento = sharedCore.formatarDocumento || ((doc) => String(doc || ''));
 
 const router = express.Router();
 

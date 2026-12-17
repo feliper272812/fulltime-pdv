@@ -1,7 +1,7 @@
-﻿<!-- =========================================================
+<!-- =========================================================
   ARQUIVO: views/partials/nav-sistema.ejs
 
-  BARRA DE NAVEGAÇÃO FIXA DO SISTEMA COM PERMISSÕES
+  BARRA DE NAVEGAÇÃO FIXA DO FULLTIME PDV COM PERMISSÕES
 
   Tecnologias:
 - HTML5
@@ -21,10 +21,11 @@
 <%
   const usuarioNav = (typeof usuarioLogado !== 'undefined' && usuarioLogado) ? usuarioLogado : null;
   const rotaAtual = (typeof currentPath !== 'undefined' && currentPath) ? currentPath : '';
-  const podeVerEmpresaNav = usuarioNav && (
-    usuarioNav.perfil === 'admin' ||
-    (typeof temPermissao === 'function' && temPermissao('empresa', 'visualizar'))
-  );
+  const podeVerModuloPdv = (dep) => {
+    if (!usuarioNav) return false;
+    if (usuarioNav.perfil === 'admin') return true;
+    return typeof temPermissao === 'function' && temPermissao(dep, 'visualizar');
+  };
 %>
 
 <nav id="navSistemaPrincipal" class="navbar navbar-expand-md navbar-dark fixed-top bg-primary shadow-sm">
@@ -38,23 +39,19 @@
 
     <div class="collapse navbar-collapse" id="navbarCollapse">
       <ul class="navbar-nav me-auto mb-2 mb-md-0">
-        <li class="nav-item"><a class="nav-link text-light<%= rotaAtual === '/' ? ' active fw-semibold' : '' %>" href="/">Inicio</a></li>
-        <% if (podeVerEmpresaNav) { %>
-          <li class="nav-item"><a class="nav-link text-light<%= rotaAtual.startsWith('/empresa') ? ' active fw-semibold' : '' %>" href="/empresa">Empresa</a></li>
-        <% } %>
-        <li class="nav-item"><a class="nav-link text-light<%= rotaAtual.startsWith('/edicoes') ? ' active fw-semibold' : '' %>" href="/edicoes">Edições</a></li>
-        <li class="nav-item"><a class="nav-link text-light<%= rotaAtual.startsWith('/markdown-editor') ? ' active fw-semibold' : '' %>" href="/markdown-editor">Editor MD</a></li>
-        <li class="nav-item"><a class="nav-link text-light<%= rotaAtual.startsWith('/jsonreader5') ? ' active fw-semibold' : '' %>" href="/jsonreader5">JSON Reader</a></li>
-        <li class="nav-item"><a class="nav-link text-light<%= rotaAtual.startsWith('/remover-fundo') ? ' active fw-semibold' : '' %>" href="/remover-fundo">Remover Fundo</a></li>
-        <li class="nav-item"><a class="nav-link text-light<%= rotaAtual.startsWith('/video-chat') ? ' active fw-semibold' : '' %>" href="/video-chat">Video Chat</a></li>
-        <li class="nav-item"><a class="nav-link text-light<%= rotaAtual.startsWith('/apresentador') ? ' active fw-semibold' : '' %>" href="/apresentador">Apresentação</a></li>
-        <li class="nav-item"><a class="nav-link text-light<%= rotaAtual.startsWith('/conversor-webm-mp4') ? ' active fw-semibold' : '' %>" href="/conversor-webm-mp4">Conversor</a></li>
-        <li class="nav-item"><a class="nav-link text-light<%= rotaAtual.startsWith('/pdv') ? ' active fw-semibold' : '' %>" href="/pdv">PDV</a></li>
-        <% if (usuarioNav && (usuarioNav.perfil === 'admin' || (typeof temPermissao === 'function' && temPermissao('retaguarda', 'visualizar')))) { %>
-          <li class="nav-item"><a class="nav-link text-light<%= rotaAtual.startsWith('/retaguarda') || rotaAtual.startsWith('/usuarios') ? ' active fw-semibold' : '' %>" href="/retaguarda">Retaguarda</a></li>
-        <% } %>
-        <% if (usuarioNav && (usuarioNav.perfil === 'admin' || (typeof temPermissao === 'function' && temPermissao('creditos', 'visualizar')))) { %>
-          <li class="nav-item"><a class="nav-link text-light<%= rotaAtual.startsWith('/creditos') ? ' active fw-semibold' : '' %>" href="/creditos">Créditos</a></li>
+        <li class="nav-item">
+          <a class="nav-link text-light<%= rotaAtual.startsWith('/pdv') ? ' active fw-semibold' : '' %>" href="/pdv">PDV</a>
+        </li>
+        <% if (podeVerModuloPdv('retaguarda') || podeVerModuloPdv('usuarios') || podeVerModuloPdv('empresa') || podeVerModuloPdv('creditos')) { %>
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle text-light<%= (rotaAtual.startsWith('/retaguarda') || rotaAtual.startsWith('/usuarios') || rotaAtual.startsWith('/empresa') || rotaAtual.startsWith('/creditos')) ? ' active fw-semibold' : '' %>" href="#" id="menuRetaguardaPdv" role="button" data-bs-toggle="dropdown" aria-expanded="false">Retaguarda</a>
+            <ul class="dropdown-menu shadow-sm" aria-labelledby="menuRetaguardaPdv">
+              <% if (podeVerModuloPdv('retaguarda')) { %><li><a class="dropdown-item" href="/retaguarda">Painel Retaguarda</a></li><% } %>
+              <% if (podeVerModuloPdv('usuarios')) { %><li><a class="dropdown-item" href="/usuarios">Usuários &amp; Permissões</a></li><% } %>
+              <% if (podeVerModuloPdv('empresa')) { %><li><a class="dropdown-item" href="/empresa">Empresa</a></li><% } %>
+              <% if (podeVerModuloPdv('creditos')) { %><li><a class="dropdown-item" href="/creditos">Créditos</a></li><% } %>
+            </ul>
+          </li>
         <% } %>
       </ul>
 
@@ -86,5 +83,3 @@
 </script>
 
 <script src="/js/nav-content-spacing.js" defer></script>
-
-

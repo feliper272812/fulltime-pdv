@@ -13,7 +13,6 @@ let html5QrCodeScanner = null;
 const ID_ELEMENTO_LEITOR = "leitor-camera";
 const ID_MODAL = "modalScanner";
 
-// Configuração padrão de formatos aceitos (Otimizado para varejo/mercados)
 const CONFIG_FORMATOS = {
     formatsToSupport: [
         Html5QrcodeSupportedFormats.EAN_13,
@@ -25,70 +24,72 @@ const CONFIG_FORMATOS = {
     ]
 };
 
-/**
- * Inicializa e gerencia o comportamento do Modal
- */
-function abrirScanner() {
-    const modalElement = document.getElementById(ID_MODAL);
-    const modalBootstrap = bootstrap.Modal.getOrCreateInstance(modalElement);
-    
-    // Reseta as abas para focar na câmera ao abrir
-    const primeiraAba = document.querySelector('#camera-tab');
-    if (primeiraAba) bootstrap.Tab.getOrCreateInstance(primeiraAba).show();
-
-    modalBootstrap.show();
-
-    // Inicializa a instância da biblioteca para a aba da Câmera
+function iniciarCameraScanner() {
+    pararScanner();
     html5QrCodeScanner = new Html5Qrcode(ID_ELEMENTO_LEITOR);
 
-    const configCamera = { 
-        fps: 15, 
+    const configCamera = {
+        fps: 15,
         qrbox: { width: 300, height: 180 },
         ...CONFIG_FORMATOS
     };
 
-    // Inicia fluxo de captura de vídeo
     html5QrCodeScanner.start(
-        { facingMode: "environment" }, 
-        configCamera, 
-        onScanSuccess, 
+        { facingMode: "environment" },
+        configCamera,
+        onScanSuccess,
         onScanFailure
-    ).catch(err => {
-        console.warn("Acesso à câmera negado ou indisponível (Ambiente local file://).");
-        document.getElementById(ID_ELEMENTO_LEITOR).innerHTML = `
-            <div class="alert alert-warning text-center m-1 small" role="alert">
-                <strong>Modo Local Ativo:</strong> Câmera bloqueada pelo navegador via <code>file://</code>.<br>
-                <span class="text-dark fw-bold">Por favor, utilize a aba ao lado "Upload de Imagem".</span>
-            </div>
-        `;
+    ).catch(() => {
+        console.warn("Acesso à câmera negado ou indisponível.");
+        const leitorEl = document.getElementById(ID_ELEMENTO_LEITOR);
+        if (leitorEl) {
+            leitorEl.innerHTML = `
+                <div class="alert alert-warning text-center m-1 small" role="alert">
+                    <strong>Câmera indisponível neste contexto.</strong><br>
+                    <span class="text-dark fw-bold">Por favor, utilize a aba ao lado "Upload de Imagem".</span>
+                </div>
+            `;
+        }
     });
+}
 
-    // Evento: Desliga a câmera se mudar para a aba de arquivo local
-    const abas = modalElement.querySelectorAll('button[data-bs-toggle="tab"]');
-    abas.forEach(aba => {
-        aba.addEventListener('shown.bs.tab', (event) => {
-            if (event.target.id !== 'camera-tab') {
-                pararScanner();
-            } else {
-                abrirScanner(); // Reativa a câmera se voltar para a primeira aba
-            }
+function abrirScanner() {
+    const modalElement = document.getElementById(ID_MODAL);
+    if (!modalElement) return;
+    const modalBootstrap = bootstrap.Modal.getOrCreateInstance(modalElement);
+
+    const primeiraAba = document.querySelector('#camera-tab');
+    if (primeiraAba) bootstrap.Tab.getOrCreateInstance(primeiraAba).show();
+
+    modalBootstrap.show();
+    iniciarCameraScanner();
+
+    if (!modalElement.dataset.ftScannerBound) {
+        const abas = modalElement.querySelectorAll('button[data-bs-toggle="tab"]');
+        abas.forEach(aba => {
+            aba.addEventListener('shown.bs.tab', (event) => {
+                if (event.target.id !== 'camera-tab') {
+                    pararScanner();
+                } else {
+                    iniciarCameraScanner();
+                }
+            });
         });
-    });
 
-    // Evento: Adiciona escuta para capturar o upload do arquivo
-    const inputArquivo = document.getElementById("leitor-arquivo-input");
-    if (inputArquivo) {
-        inputArquivo.value = ""; // Limpa seleção anterior
-        inputArquivo.addEventListener("change", processarArquivoImagem);
+        const inputArquivo = document.getElementById("leitor-arquivo-input");
+        if (inputArquivo) {
+            inputArquivo.addEventListener("change", processarArquivoImagem);
+        }
+
+        modalElement.dataset.ftScannerBound = '1';
     }
 
-    // Evento: Desliga a câmera definitivamente se fechar o modal
+    const inputArquivo = document.getElementById("leitor-arquivo-input");
+    if (inputArquivo) inputArquivo.value = "";
+
     modalElement.addEventListener('hidden.bs.modal', pararScanner, { once: true });
 }
 
-/**
- * Processa a imagem enviada localmente pelo operador (Funciona via file://)
- */
 function processarArquivoImagem(e) {
     const arquivo = e.target.files[0];
     const feedback = document.getElementById("feedback-arquivo");
@@ -97,8 +98,7 @@ function processarArquivoImagem(e) {
     feedback.className = "small text-primary mt-2";
     feedback.innerText = "Analisando imagem local...";
 
-    // Instancia o leitor para arquivos locais
-    const html5QrCodeLocal = new Html5Qrcode("leitor-camera");
+    const html5QrCodeLocal = new Html5Qrcode(ID_ELEMENTO_LEITOR);
 
     html5QrCodeLocal.scanFile(arquivo, CONFIG_FORMATOS, true)
         .then(decodedText => {
@@ -113,33 +113,23 @@ function processarArquivoImagem(e) {
         });
 }
 
-/**
- * Callback executado imediatamente quando qualquer código é lido com sucesso (Câmera ou Arquivo)
- */
 function onScanSuccess(decodedText) {
     const inputBusca = document.getElementById("busca");
     if (inputBusca) {
-        inputBusca.value = decodedText; // Envia o código decodificado para o campo de texto do PDV
-        
-        // Fecha o modal
+        inputBusca.value = decodedText;
+
         const modalElement = document.getElementById(ID_MODAL);
-        const modalBootstrap = bootstrap.Modal.getInstance(modalElement);
+        const modalBootstrap = modalElement ? bootstrap.Modal.getInstance(modalElement) : null;
         if (modalBootstrap) modalBootstrap.hide();
 
-        // Dispara a busca automática de itens do seu carrinho (função nativa no seu pdv.js)
         if (typeof processarCodigoBarras === "function") {
             processarCodigoBarras();
         }
     }
 }
 
-function onScanFailure(error) {
-    // Silenciado para evitar gargalo de performance no console em tempo real
-}
+function onScanFailure(_error) {}
 
-/**
- * Desliga e limpa o hardware da câmera
- */
 function pararScanner() {
     if (html5QrCodeScanner && html5QrCodeScanner.isScanning) {
         html5QrCodeScanner.stop().then(() => {

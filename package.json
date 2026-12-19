@@ -20,7 +20,7 @@
     "pino": "^10.4.0",
     "pino-http": "^11.0.0",
     "pino-roll": "^4.0.0",
-    "fulltime-core": "file:../fulltime-core"
+    "@fulltime/core": "file:../fulltime-core"
   },
   "devDependencies": {
     "nodemon": "^3.1.11",

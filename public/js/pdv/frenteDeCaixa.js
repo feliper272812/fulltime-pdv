@@ -1,22 +1,24 @@
 /* =========================================================
-   ARQUIVO: public/js/frenteDeCaixa.js
-   Inicialização de layout e foco da Frente de Caixa (PDV)
-   Autor: Felipe Rodrigues - FullTime Technology
+  ARQUIVO: public/js/pdv/frenteDeCaixa.js
+
+  INICIALIZACAO DE LAYOUT E FOCO DA FRENTE DE CAIXA (PDV)
+
+  Tecnologias:
+- ES6+ JavaScript
+- Bootstrap 5.3
+
+  Autor: Felipe Rodrigues - FullTime Technology (2026)
 ========================================================= */
 
-window.addEventListener('DOMContentLoaded', () => {
-    const containerDireito = document.getElementById('carrinho-container');
-    if (containerDireito) {
-        containerDireito.style.setProperty('padding-bottom', '45px', 'important');
-    }
+function ajustarFocoInicialPDV() {
+  const inputBusca = document.getElementById('busca');
+  if (inputBusca) {
+    inputBusca.focus();
+  }
+}
 
-    const containerEsquerdo = document.querySelector('.pdv-left');
-    if (containerEsquerdo) {
-        containerEsquerdo.style.setProperty('padding-bottom', '45px', 'important');
-    }
-
-    const inputBusca = document.getElementById('busca');
-    if (inputBusca) {
-        inputBusca.focus();
-    }
-});
+if (document.readyState === 'loading') {
+  window.setTimeout(ajustarFocoInicialPDV, 50);
+} else {
+  ajustarFocoInicialPDV();
+}

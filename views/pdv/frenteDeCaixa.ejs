@@ -187,6 +187,50 @@
     </div>
   </div>
 
+    <!-- MODAL DE PAGAMENTO E TROCO DO PDV -->
+  <div class="modal fade" id="modalPagamentoPDV" tabindex="-1" aria-labelledby="tituloModalPagamento" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header bg-success text-white py-2">
+          <h5 class="modal-title fs-6 fw-bold" id="tituloModalPagamento">💳 Finalizar Venda — Pagamento</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fechar"></button>
+        </div>
+        <div class="modal-body">
+          <div class="d-flex justify-content-between align-items-center bg-body-tertiary rounded p-3 mb-3 border">
+            <span class="fw-semibold text-body-secondary">Total a Pagar:</span>
+            <span class="fs-3 fw-bold text-success">R$ <span id="pagTotalExibir">0,00</span></span>
+          </div>
+
+          <div class="mb-3">
+            <label for="pagFormaPagamento" class="form-label fw-semibold small mb-1">Forma de Pagamento</label>
+            <select id="pagFormaPagamento" class="form-select border-success fw-semibold">
+              <option value="Dinheiro">💵 Dinheiro</option>
+              <option value="PIX">⚡ PIX</option>
+              <option value="Cartao de Debito">💳 Cartão de Débito</option>
+              <option value="Cartao de Credito">💳 Cartão de Crédito</option>
+            </select>
+          </div>
+
+          <div id="grupoValorRecebido" class="row g-2 mb-2">
+            <div class="col-6">
+              <label for="pagValorRecebido" class="form-label fw-semibold small mb-1">Valor Recebido (R$)</label>
+              <input type="text" inputmode="decimal" id="pagValorRecebido" class="form-control border-primary fw-bold" placeholder="0,00">
+            </div>
+            <div class="col-6">
+              <label class="form-label fw-semibold small mb-1">Troco (R$)</label>
+              <div class="form-control bg-body-secondary fw-bold text-primary" id="pagTrocoExibir">0,00</div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer py-2">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Voltar</button>
+          <button type="button" id="btnConfirmarVendaPdv" class="btn btn-success fw-bold px-4" data-ft-action="confirmarFinalizacaoVenda">
+            ✔ Confirmar e Imprimir Cupom
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
   <%- include('../partials/nav-sistema') %>
 
   <main class="container-fluid py-2 pdv-main">
@@ -195,10 +239,14 @@
       <div class="col-12 col-lg-7 pdv-col">
         <div class="card card-custom border-0 shadow-sm h-100 d-flex flex-column">
           <div class="card-header bg-primary text-white d-flex flex-wrap align-items-center justify-content-between gap-2 py-2">
-            <h3 class="mb-0 fs-5">🛒 Frente de Caixa (PDV)</h3>
-            <% if (usuarioPdv) { %>
-              <span class="badge text-bg-light text-dark">Operador: <%= usuarioPdv.usuario %></span>
-            <% } %>
+            <div class="d-flex align-items-center gap-2">
+              <button type="button" id="badgeStatusPdv" class="btn btn-sm btn-success border-light fw-semibold py-0 px-2" data-ft-action="sincronizarVendasPendentes" title="Status da conexao e fila offline">
+                🟢 Online
+              </button>
+              <% if (usuarioPdv) { %>
+                <span class="badge text-bg-light text-dark">Operador: <%= usuarioPdv.usuario %></span>
+              <% } %>
+            </div>
           </div>
 
           <div class="bg-body-tertiary border-bottom px-3 py-2 flex-shrink-0">
@@ -250,7 +298,7 @@
             </div>
           </div>
 
-          <div class="card-body p-3 d-flex flex-column overflow-hidden">
+          <div class="card-body p-3 d-flex flex-column overflow-hidden flex-grow-1">
             <h5 class="titulo-secao fs-6 fw-bold border-bottom pb-2 mb-2 flex-shrink-0">🧾 Cupom / Itens da Venda</h5>
             <div id="carrinho" class="pe-1 my-1"></div>
 

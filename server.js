@@ -1,12 +1,20 @@
 /* =========================================================
   ARQUIVO: fulltime-pdv/server.js
+
   SERVIDOR DO SATELITE FULLTIME PDV (OOP via FullTimeServer)
-  Tecnologias: Node.js, Express, EJS, MySQL2, Pino
+
+  Tecnologias:
+- Node.js
+- Express
+- EJS
+- MySQL2
+- Pino
+
   Autor: Felipe Rodrigues - FullTime Technology (2026)
 ========================================================= */
 
 const { FullTimeServer } = require('@fulltime/core');
-const { registerAxRoutes } = require('./routes/axRoutes');
+const { garantirTabelasVendas } = require('./private/js/vendas-schema');
 
 class FullTimePDVServer extends FullTimeServer {
   constructor() {
@@ -17,9 +25,12 @@ class FullTimePDVServer extends FullTimeServer {
     });
   }
 
+  async onInitDatabase(conn) {
+    await garantirTabelasVendas(conn);
+  }
+
   registerRoutes(app) {
-    registerAxRoutes(app);
-    app.get('/', (req, res) => res.redirect('/pdv'));
+    app.use((req, res, next) => (req.method === 'GET' && req.path === '/') ? res.redirect('/pdv') : next()); const layerPdv = app.router.stack.pop(); app.router.stack.unshift(layerPdv);
     app.use('/pdv', require('./routes/pdv'));
     app.use('/', require('./routes/pdv-api'));
   }
